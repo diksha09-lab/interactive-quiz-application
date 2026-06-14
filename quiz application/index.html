@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Interactive Quiz App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-blue-100 flex items-center justify-center h-screen"></body>
+<div class="bg-white shadow-xl rounded-2xl p-6 w-full max-w-md">
+  <h1 class="text-2xl font-bold mb-4 text-center">Quiz App</h1>
+
+  <div id="quiz-container">
+    <p id="question" class="text-lg mb-4"></p>
+    <div id="answers" class="space-y-2"></div>
+  </div>
+
+  <div id="feedback" class="mt-4 text-center font-semibold"></div>
+
+  <button id="next-btn" class="mt-4 w-full bg-blue-500 text-white py-2 rounded-xl hidden">Next Question</button>
+</div>
+
+<script>
+// 1. QUIZ DATA: Storing all questions dynamically in an array of objects
+const quizData = [
+  {
+    question: "What is the capital of France?",
+    answers: ["Berlin", "Madrid", "Paris", "Rome"],
+    correct: 2
+  },
+  {
+    question: "Which language runs in a web browser?",
+    answers: ["Python", "Java", "C++", "JavaScript"],
+    correct: 3
+  },
+  {
+    question: "What does CSS stand for?",
+    answers: ["Central Style Sheets", "Cascading Style Sheets", "Computer Style Sheets", "Creative Style System"],
+    correct: 1
+  },
+  {
+    question: "What does HTML stand for?",
+    answers: ["Hyper Text Markup Language", "High Text Machine Language", "Hyper Transfer Markup Language", "Home Tool Markup Language"],
+    correct: 0
+  },
+  {
+    question: "Which HTML tag is used to create a paragraph?",
+    answers: ["<h1>", "<div>", "<p>", "<span>"],
+    correct: 2
+  },
+  {
+    question: "Which symbol is used for comments in JavaScript?",
+    answers: ["", "//", "##", "**"],
+    correct: 1
+  },
+  {
+    question: "Which property is used to change text color in CSS?",
+    answers: ["background-color", "font-size", "color", "text-style"],
+    correct: 2
+  },
+  {
+    question: "Which company developed JavaScript?",
+    answers: ["Microsoft", "Netscape", "Google", "Apple"],
+    correct: 1
+  },
+  {
+    question: "Which keyword is used to declare a variable in JavaScript?",
+    answers: ["var", "int", "string", "define"],
+    correct: 0
+  },
+  {
+    question: "Which HTML tag is used to insert an image?",
+    answers: ["<image>", "<img>", "<pic>", "<src>"],
+    correct: 1
+  }
+];
+
+// 2. STATE VARIABLES: To track current question and user's score
+let currentQuestion = 0;
+let score = 0; // Added for scoring requirement
+
+// 3. DOM ELEMENTS: Fetching HTML elements to display data
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const feedbackEl = document.getElementById("feedback");
+const nextBtn = document.getElementById("next-btn");
+
+// 4. FUNCTION TO LOAD A QUESTION DYNAMICALLY
+function loadQuestion() {
+  feedbackEl.textContent = "";
+  nextBtn.classList.add("hidden");
+
+  const current = quizData[currentQuestion];
+  questionEl.textContent = current.question;
+  answersEl.innerHTML = "";
+
+  // Creating option buttons dynamically
+  current.answers.forEach((answer, index) => {
+    const btn = document.createElement("button");
+    btn.textContent = answer;
+    btn.className = "w-full bg-gray-200 hover:bg-gray-300 p-2 rounded-xl text-left px-4 transition";
+    btn.onclick = () => selectAnswer(index);
+    answersEl.appendChild(btn);
+  });
+}
+
+// 5. FUNCTION TO CHECK THE ANSWER AND GIVE INSTANT FEEDBACK
+function selectAnswer(index) {
+  const correct = quizData[currentQuestion].correct;
+
+  // Disabling all buttons after selection so user cannot click multiple times
+  const buttons = answersEl.querySelectorAll("button");
+  buttons.forEach(btn => btn.disabled = true);
+
+  if (index === correct) {
+    score++; // Increment score if correct
+    feedbackEl.textContent = "✅ Correct!";
+    feedbackEl.className = "mt-4 text-green-600 text-center font-semibold";
+  } else {
+    feedbackEl.textContent = "❌ Wrong!";
+    feedbackEl.className = "mt-4 text-red-600 text-center font-semibold";
+  }
+
+  nextBtn.classList.remove("hidden");
+}
+
+// 6. EVENT LISTENER FOR THE NEXT BUTTON
+nextBtn.addEventListener("click", () => {
+  currentQuestion++;
+  if (currentQuestion < quizData.length) {
+    loadQuestion();
+  } else {
+    // Show Final Results and Scoring
+    questionEl.textContent = "Quiz Completed! 🎉";
+    answersEl.innerHTML = "";
+    feedbackEl.innerHTML = `<p class="text-xl">Your Score: <span class="text-blue-600 font-bold">${score}</span> / ${quizData.length}</p>`;
+    feedbackEl.className = "mt-4 text-center font-semibold";
+    nextBtn.classList.add("hidden");
+  }
+});
+
+// Initializing the quiz on page load
+loadQuestion();
+</script>
+
+</body>
+</html>
